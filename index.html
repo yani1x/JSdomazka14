@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Вхід в систему</title>
+  <style>
+    .error {
+      color: red;
+    }
+    .success {
+      color: green;
+    }
+  </style>
+</head>
+<body>
+  <h1>Форма входу</h1>
+
+  <input type="email" id="email" placeholder="Ваш Email" required><br>
+  <input type="password" id="password" placeholder="Ваш пароль" required><br>
+  <button id="loginBtn">Вхід</button><br><br>
+
+  <p id="message"></p>
+
+  <script>
+    const loginBtn = document.getElementById("loginBtn");
+    const message = document.getElementById("message");
+
+    // Перевірка правильного email
+    function isValidEmail(email) {
+      const regex = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
+      return regex.test(email);
+    }
+
+    // Подія на кнопку
+    loginBtn.addEventListener("click", () => {
+      const email = document.getElementById("email").value.trim();
+      const password = document.getElementById("password").value;
+
+      message.textContent = "";
+      message.className = "";
+
+      // Перевірка email
+      if (!isValidEmail(email)) {
+        message.textContent = "Неправильний формат email.";
+        message.className = "error";
+        return;
+      }
+
+      // Отримуємо список користувачів із LocalStorage
+      let users = JSON.parse(localStorage.getItem("users")) || [];
+
+      // Перевірка, чи є email в системі
+      const userIndex = users.findIndex(user => user.email === email);
+
+      if (userIndex !== -1) {
+        // Користувач є, перевіряємо пароль
+        if (users[userIndex].password === password) {
+          message.textContent = `Вітаємо знову, ${email}!`;
+          message.className = "success";
+        } else {
+          message.textContent = "Неправильний пароль. Спробуйте ще раз.";
+          message.className = "error";
+        }
+      } else {
+        // Якщо користувача немає, зберігаємо email і пароль
+        users.push({ email, password });
+        localStorage.setItem("users", JSON.stringify(users));
+        message.textContent = `Вітаємо, Ви вперше в системі, ${email}!`;
+        message.className = "success";
+      }
+    });
+  </script>
+</body>
+</html>
